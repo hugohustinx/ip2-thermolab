@@ -30,7 +30,10 @@ Alhoewel het interessant is om steeds een animatie te maken van de beweging van 
 ```
 
 
-### De initiële condities
+### 
+
+
+De initiële condities
 
 In onze simulatie gaan we uit van een aantal aannames. Bij deze aannames wil je dat de simulatie een voorspellende waarde heeft voor een reëel systeem, maar ook dat de benodigde rekenkracht voor het uitvoeren van de simulatie op te brengen is. We kiezen daarom voor de volgende condities:
 
@@ -47,8 +50,19 @@ Hieronder geven we een aantal constanten voor onze code. Om de simulatie straks 
 Als model gaan we uit van een deel van het volume van een fietsband die onder een druk van 10 bar staat. Laat zien dat het gemiddelde volume $V_{molecuul}$ ongeveer overeenkomt met een kubus met ribben van $1.6 \; \mathrm{nm}$ is. Het antwoord gebruik je zo direct in de code hieronder. 
 ```
 
-```{solution} ex-recap-1
-### YOUR CODE HERE ###
+```python
+p = 10e5
+T = 293
+R = 8.314
+N_A = 6.022e23
+
+V_molecuul = R * T / (p * N_A)
+
+a = V_molecuul**(1/3)
+
+print("Volume per molecuul:", V_molecuul, "m^3")
+print("Ribbe van de kubus:", a, "m")
+print("Ribbe in nm:", a * 1e9, "nm")
 ```
 
 De simulatie die we gaan maken bevat maar twee dimensies. We kunnen het oppervlak per deeltje in deze simulatie daarom kiezen als het zojuist berekende $V_\text{molecuul}^{2/3}$.
@@ -67,8 +81,15 @@ Laat zien dat de snelheid van een gasmolecuul bij kamertemperatuur in twee dimen
 Ook deze heb je hierna nodig.
 ```
 
-```{solution} ex-recap-2
-### YOUR CODE HERE ###
+```python
+k_B = 1.38e-23
+T = 293    
+f = 2
+m = 4.8e-26
+
+v = np.sqrt(f * k_B * T / m)
+
+print("Snelheid:", v, "m/s")
 ```
 
 ```{exercise} Radius
@@ -76,24 +97,27 @@ Ook deze heb je hierna nodig.
 In de python cell hieronder staan enkele waarden gegeven. Het aantal deeltjes $N=40$ is beperkt, dit om de rekentijd van het model te beperken. 
 ```
 
-```{solution} ex-recap-3
-### YOUR CODE HERE ###
-```
+
+
+
 
 ```{exercise} DT
 :label: ex-recap-4
 Bekijk de waarde van `DT`. Hoe zorgt deze waaarde ervoor dat het onwaarschijnlijk is dat een botsing gemist wordt? Zet in het groene commentaar bij elke constante in welk eenheid deze wordt weergegeven.
 ```
 
+```python tags=["NB2_init"] editable=true slideshow={"slide_type": ""}
+BOX_SIZE_0 = 10                # Hoogte en lengte startvolume (m)
+N = 40                         # Aantal deeltjes 
+V_0 = 1                        # Startsnelheid van deeltjes (m/s)
+RADIUS = 0.3                   # Straal van moleculen (m)
+DT = 0.1 * RADIUS / V_0        # Tijdstap om geen botsing te missen (s)
+
+#DT is heel erg klein, dus er wordt heel vaak gekeken of er botsingen geweest zijn, en daardoor is het nauwkeurig.
+```
+
 Onze simulatie modelleert dus een klein systeem zonder rekening te houden met de kracht tussen de luchtmoleculen. Je zult zien dat we toch al behoorlijk wat van de processor vragen om deze berekeningen te doen. Om een meer realistische modelsimulatie te maken is daarom een serieuze uitdaging, die veel wiskunde en programmeerervaring vraagt. Op dit ogenblik wordt dit bijvoorbeeld gevraagd bij een van de eerste opdrachten van het vak 'Computational Physics' van de master Applied Physics. 
 
-```python tags=["NB2_init"] editable=true slideshow={"slide_type": ""}
-BOX_SIZE_0 = 10                # Hoogte en lengte startvolume
-N = 40                         # Aantal deeltjes
-V_0 = 1                        # Startsnelheid van deeltjes
-RADIUS = 0.3                   # Straal van moleculen
-DT = 0.1 * RADIUS / V_0        # Tijdstap om geen botsing te missen
-```
 
 ### Particle class
 Ons `ParticleClass` definieert van een deeltje de massa $m$, snelheid $v$, positie $r$, en straal $R$. De positie moet per tijdstap bepaald worden. 
@@ -182,10 +206,13 @@ Eerst moeten we alle deeltjes aanmaken en de startwaardes van hun variabelen inv
 Leg uit dat d.m.v. onderstaande code de deeltjes allemaal dezelfde snelheid hebben en uniform verdeeld zijn over de box.
 ```
 
-```{solution} ex-recap-5
-Jouw antwoord hier...
-### YOUR CODE HERE ###
-```
+
+**Antwoord 5**
+
+de snelheid v bestaat uit een snelheid in de x richting en in de y richting. Volgense de formule v = sqrt(vx^2 + vy^2), en vy = sqrt(V_0^2 - vx^2), kom je uit op v=V0, dus allemaal dezelfde snelheid
+
+ze zijn uniform verdeeld omdat de x en y posities random worden bepaald, waar er rekening mee gehouden wordt met de straal.
+
 
 ```python tags=["NB2_init"] editable=true slideshow={"slide_type": ""}
 def create_particles(particles):
@@ -210,7 +237,7 @@ Leg uit hoe er in onderstaande code wordt voorkomen dat de botsing tussen twee d
 
 ```{solution} ex-recap-6
 Jouw antwoord hier...
-### YOUR CODE HERE ###
+Er wordt een for loop gebruikt met i+1, waardoor elke botsing maar een keer wordt geregistreerd. Bijvoorbeeld, botsing van deeltje 2 met 3 wel, maar niet 3 met 2
 ```
 
 ```python editable=true slideshow={"slide_type": ""} tags=["NB2_init"]
@@ -319,10 +346,12 @@ create_particles(particles)
 for i in range(100):
     take_time_step(particles)
     # voeg de som van de kinetische energie in deze stap toe aan energy_tot 
-    ### YOUR CODE HERE ###
+    energy_tot.append(sum(p.kin_energy for p in particles))
 
 # plot de figuur van de kinetische energie als functie van de tijd. 
-### YOUR CODE HERE ###
+tijd = np.arange(100) * DT
+plt.plot(tijd,energy_tot)
+plt.show()
 ```
 
 ```{exercise} 
@@ -331,15 +360,14 @@ Als je heel nauwkeurig naar de waarde voor de totale kinetische energie kijkt, d
 ```
 
 ```{solution} ex-recap-8
-Jouw antwoord hier...
-### YOUR CODE HERE ###
+Het is gewoon een rechte lijn
 ```
 
 
 Voor simulaties waarbij de kans op botsingen heel groot is (richting vloeistof), is er een handige methode om de snelheid van je simulatie op te voeren.
 In onderstaande code wordt daar een voorbeeld van gegeven.
 
-```{code} python
+```python
 def handle_collisions(particles):
     ignore_list = []
     for i, p1 in enumerate(particles):
@@ -363,6 +391,10 @@ Maak een script waarbij twee deeltjes met dezelfde (absolute) snelheid op een de
 - Leg uit waarom dat een acceptabele benadering is wanneer je veel deeltjes botsingen per tijdseenheid hebt.
 - Voor wie een uitdaging wil: maak een grafiek met het aantal botsingen per tijdseenheid. Dit om bovenstaande benadering verder te verantwoorden.
 ```
+
+
+**Antwoord**
+De functie kijkt elke keer naar alle mogelijke paren deeltjes, en voorkomt dat een deeltje twee keer in een botsing wordt gebruikt als eerste deeltje.
 
 
 ````{tip} Nog sneller
@@ -394,11 +426,11 @@ In onderstaande testcode, gemaakt door Josh Sleijfer wordt een van die functies 
 Wat blijkt?
 Voor "kleine" vectoren is het sneller om geen gebruik te maken van Numpy maar voor grotere vectoren wel!
 
-```{code} python
+```python
 import numpy as np
 import time
 
-L = 2                # lengte van de vector
+L = 4                # lengte van de vector
 repeats = 1_000_000  # aantal herhalingen
 
 rnd_vec1 = np.random.rand(L, repeats)
@@ -414,7 +446,7 @@ print(f"Numpy: Time taken for {repeats} dot products of length {L}: {t1 - t0:.4f
 # test no numpy dot product 
 t0 = time.perf_counter()
 for vec1 in rnd_vec1.T:
-    dot = vec1[0] * vec1[0] + vec1[1] * vec1[1] # + vec1[2] * vec1[2] + vec1[3] * vec1[3] # don't forget to adjust!
+    dot = vec1[0] * vec1[0] + vec1[1] * vec1[1]  + vec1[2] * vec1[2] + vec1[3] * vec1[3] # don't forget to adjust!
 t1 = time.perf_counter()
 
 print(f"No Numpy: Time taken for {repeats} dot products of length {L}: {t1 - t0:.4f} seconds")
@@ -426,8 +458,6 @@ t1 = time.perf_counter()
 print(f"Fully vectorized: Time taken for {repeats} dot products of length {L}: {t1 - t0:.4f} seconds")
 
 ```
-
-
 
 ## Brownian motion
 
@@ -508,7 +538,7 @@ for i in range(N-1):
     pos = Box_length_0*np.random.uniform(-1,1,2)
     particles.append(ParticleClass(m=1.0, v=[vx, vy], r = pos, R=.5,c='blue')) 
 
-particles.append(ParticleClass(m=20.0, v=[0, 0], r = [0, 0], R=.5,c='red')) 
+particles.append(ParticleClass(m=20.0, v=[0, 0], r = [0, 0], R=.5,c='red')) #Er wordt hier een groot Brownian deeltje gemaakt
 
 ```
 
@@ -520,7 +550,7 @@ Voeg voor deze regel goede metadata toe.
 ```
 
 ```{solution} ex-brownian-1
-### YOUR CODE HERE ###
+In de laatste regel wordt een groot, rood, deeltje gemaakt in het midden van de andere kleine deeltjes. Zo wordt de Brownian Motion gesimuleerd.
 ```
 
 
@@ -543,9 +573,9 @@ plt.ylim(-Box_length_0,Box_length_0)
 
 for particle, particle_object in enumerate(particles):
     plt.plot(particle_object.r[0],particle_object.r[1],color=particle_object.c,marker='.')
-    # plt.arrow(particle_object.r[0],particle_object.r[1], 
-    #           particle_object.v[0],particle_object.v[1], 
-    #           head_width=0.05, head_length=0.1, color='red')
+    #plt.arrow(particle_object.r[0],particle_object.r[1], 
+     #          particle_object.v[0],particle_object.v[1], 
+       #        head_width=0.05, head_length=0.1, color='red')
 plt.show()
 
 ```
@@ -559,9 +589,9 @@ Hoe wordt er voor gezorgd dat de snelheid van elk deeltje gelijk is?
 ```
 
 ```{solution} ex-brownian-2
-### YOUR CODE HERE ###
+De code geeft rode snelheidsvectoren weer. 
+Omdat vy berekend wordt via vy=sqrt(v0**2 - vx**2), en v = sqrt(vx**2 + vy**2), komt v altijd uit op v0, en is dus altijd gelijk.
 ```
-
 We gaan nu de functies van de simulatie weer aanroepen:
 
 ```python
@@ -589,15 +619,15 @@ def particle_collision(p1: ParticleClass, p2: ParticleClass):
     p2.v += 2 * m1 / (m1 + m2) * dot_product / distance_squared * delta_r
 
 def handle_collisions(particles):
-    ### YOUR CODE HERE ###
+    aantal_botsingen = 0
     """ alle onderlinge botsingen afhandelen voor deeltjes in lijst """
     num_particles = len(particles)
     for i in range(num_particles):
         for j in range(i+1, num_particles):
             if collide_detection(particles[i], particles[j]):
                 particle_collision(particles[i], particles[j])
-                ### YOUR CODE HERE ###
-
+                aantal_botsingen += 1
+    return aantal_botsingen
 ```
 
 In onderstaande code geven we de code voor de simulatie en volgen we de positie van het zware deeltje. 
@@ -607,30 +637,34 @@ In onderstaande code geven we de code voor de simulatie en volgen we de positie 
 track_x = []
 track_y = []
 
-### YOUR CODE HERE ###
+# tracken licht deeltje
+track_x2 = []
+track_y2 = []
 
-### YOUR CODE HERE ###
 
 for i in range(400):
-    ### YOUR CODE HERE ###
-    
+    ### YOUR CODE ###
     for p in particles:        
         p.update_position()    # Update positie        
         p.boxcollision()         # Wandbotsing werkt per deeltje
         
     handle_collisions(particles)
-
-    ### YOUR CODE HERE ###
     
+    # het lichte deeltje
+    track_x2.append(particles[0].r[0])
+    track_y2.append(particles[0].r[1])
+    
+    # het zware deeltje
     track_x.append(particles[N-1].r[0])
     track_y.append(particles[N-1].r[1])
     
-### YOUR CODE HERE ###
 
 plt.figure()
 plt.plot(track_x,track_y,'r')
-### YOUR CODE HERE ###
+plt.plot(track_x2, track_y2, 'b')
 plt.show()
+
+
 ```
 
 ```python editable=true slideshow={"slide_type": ""} tags=["remove-input", "remove-output"]
@@ -672,15 +706,17 @@ def init():
     light_path.set_data([], [])
     return dots, heavy_dot, light_dot, heavy_path, light_path
 
-def update(frame):
-    counter = 0
+counter = 0
 
+def update(frame):
+    global counter
+    
     for p in particles:
         p.update_position()
         p.boxcollision()
 
-    handle_collisions(particles)
-
+    nieuwe_botsingen = handle_collisions(particles)
+    counter += nieuwe_botsingen
     botsingen.append(counter)
 
     # ---- track punten ----
@@ -717,6 +753,8 @@ HTML(ani.to_jshtml())
 
 # ani.save("deeltjes_hd.mp4", writer=writer, dpi=200)
 ani.save("deeltjes.gif", writer="pillow", fps=20)
+
+print(counter)
 ```
 
 ```{exercise} Brownian motion in beeld
@@ -728,7 +766,11 @@ ani.save("deeltjes.gif", writer="pillow", fps=20)
 ```
 
 ```{solution} ex-brownian-3
-### YOUR CODE HERE ###
+Allebei de deeltjes zijn onvoorspelbaar en ze bewegen door botsingen met andere deeltjes.
+
+Het lichte deeltje legt verder af, en beweegt meer bij een botsing.
+
+De banen van de deeltjes telkens veranderen, dus ze bewegen willekeurig.
 ```
 
 
@@ -742,7 +784,11 @@ Plot hieronder het aantal botsingen als functie van de tijd.
 ```
 
 ```python
-### YOUR CODE HERE ###
+plt.figure()
+plt.plot(botsingen)
+plt.ylabel('Botsingen')
+plt.xlabel('Tijdstap')
+plt.show()
 ```
 
 ```{warning} 🌶 Let op!
