@@ -484,7 +484,7 @@ Leg op basis van de vormen die je ziet en de bijbehorende wiskunde uit dat dit e
 ```
 
 ```{solution} ex-druktemp-8
-### YOUR CODE HERE ###
+Het gemiddelde wordt bij elke tijdstap opnieuw berekend. Oudere drukwaarden tellen exponentieel minder zwaar mee, waardoor de fluctuaties in de druk kleiner worden.
 ```
 
 
@@ -514,7 +514,11 @@ Controleer of je uitkomst overeenkomt met de theorie en verifieer hiermee de cod
 ```
 
 ```python
-### YOUR CODE HERE ###
+P_theory = N * V_0**2 / (2 * BOX_SIZE_0**2)
+P_simulation = np.mean(pressures[100:])
+
+print("Theoretical pressure:", P_theory)
+print("Simulated pressure:", P_simulation)
 ```
 
 In [de formule voor de tweedimensionale druk](2d_pressure) kan je de structuur van de ideale gaswet herkennen. 
@@ -528,7 +532,25 @@ Herleid dezelfde formule af voor het driedimensionale geval. Laat zien welke rel
 
 ```{solution} ex-druktemp9b
 Geef hier de relatie tussen de constanten...
-### YOUR CODE HERE ###
+
+In 3D geldt $\langle v_x^2\rangle = \frac{1}{3}\langle v^2\rangle$. Dus:
+
+$$
+P = \frac{mN\langle v^2\rangle}{3V}
+$$
+
+Omdat $\frac{1}{2}m\langle v^2\rangle = \frac{3}{2}k_BT$, volgt:
+
+$$
+PV = Nk_BT
+$$
+
+Vergelijk dit met $PV = nRT$. Omdat $N = nN_A$, geldt:
+
+$$
+R = N_Ak_B
+$$
+
 ```
 
 
