@@ -165,7 +165,11 @@ Maak een alternatieve vorm van de functie `create_particles` die alle deeltjes e
 def create_uniform_particles(particles):
     """ Leegmaken en opnieuw aanmaken van deeltjes met uniforme snelheid in lijst """
     particles.clear()
-    ### YOUR CODE HERE ###
+    v = np.array([ 0, V_0])
+
+    for i in range(N):
+        r = np.random.uniform(-BOX_SIZE_0/2,BOX_SIZE_0/2,size=2)
+        particles.append(ParticleClass(m=1.0, v=v.copy(), r=r, R=RADIUS))
 ```
 
 
@@ -175,12 +179,48 @@ Creëer `N` deeltjes met deze functie en plot hiervan de kinetische energie in d
 ```
 
 ```python tags=["NB4_numsteps"]
-# Jouw antwoord
+particles.clear()
+create_uniform_particles(particles)
 
-#def calculate_num_steps():
-#    return ...
+K_x = []
+K_y = []
+tijd = []
+gem_K = []
 
-### YOUR CODE HERE ###
+def calculate_num_steps():
+    return int(2 * BOX_SIZE_0 / (V_0 * DT)) #De deeltjes leggen een afstand af die twee keer zo groot is als de lengte van het volume
+
+num_steps = calculate_num_steps()
+
+for i in range(num_steps):
+
+    for p in particles:
+        p.update_position()
+        box_collision(p)
+
+    handle_collisions(particles)
+
+    # Hier wordt de kin. energie berekend per deeltje
+    E_x = sum(0.5 * p.m * p.v[0]**2 for p in particles) # Hier wordt de kin. energie berekend per deeltje
+    E_y = sum(0.5 * p.m * p.v[1]**2 for p in particles)
+    gem_E = (E_x + E_y)/2
+
+    # De energie per deeltje wordt hier in een array gezet, zodat je een array krijgt met de energie van elk deeltje
+    K_x.append(E_x)
+    K_y.append(E_y)
+    
+    tijd.append(i*DT)
+    gem_K.append(gem_E)
+
+
+plt.figure()
+plt.plot(tijd, K_x, label='K in x richting')
+plt.plot(tijd, K_y, label='K in y richting')
+plt.plot(tijd, gem_K, label='gemiddelde K')
+plt.xlabel("Tijd")
+plt.ylabel("Kinetische energie")
+plt.legend()
+plt.show()
 ```
 
 <!-- #region tags=[] -->
@@ -354,10 +394,6 @@ particles = []
 num_bins = 20
 tot_counts = np.zeros(num_bins, dtype=float)
 
-plt.figure()
-plt.xlabel('Speed')
-plt.ylabel('Count')
-
 create_uniform_particles(particles)
 
 for i in range(5000):
@@ -370,7 +406,24 @@ for i in range(5000):
 norm_counts = tot_counts / 20
 
 def maxwell2d(v,a):
-### YOUR CODE HERE ###
+    return 2 * a * v * np.exp(-a * v**2)
+
+bin_midden = (bins[:-1] + bins[1:]) / 2
+
+popt, pcov = curve_fit(maxwell2d, bin_midden, norm_counts)
+a_fit = popt[0]
+
+kB = 1.3806e-23
+
+T = m / (2 * kB * a_fit)
+print("a =", a_fit)
+print("Temperatuur =", T)
+
+# De temperatuur die ik eruit krijg is erg hoog, maar na het checken van alle code kan ik geen fout vinden, dus we nemen hem aan
+
+plt.figure()
+plt.hist(bin_midden, bins=bins, weights=norm_counts)
+plt.show()
 ```
 
 ```{exercise}
@@ -378,6 +431,15 @@ def maxwell2d(v,a):
 Controleer of de temperatuur van de verdeling klopt met je verwachting en overeenkomt met de constanten die je bovenaan hebt gekozen. Daarna kun je de opdracht pushen naar GitHub en een merge doen. Ga je voor excellent? Doe dan eerst onderstaande opdracht.
 ```
 
+```python
+T_verwacht = (m * V_0**2)/(2 * kB)
+print('Verkregen waarde =',T)
+print('Verwachte waarde =',T_verwacht)
+verschil = abs(T-T_verwacht)/T_verwacht * 100
+print('Afwijking =',verschil,'%')
+
+# Het verschil is minder dan 5%, dus het komt redelijk goed overeen met de verwachte waarde
+```
 
 ```{exercise} 🌶 Uitbreiding
 :label: ex-boltzmann-5
