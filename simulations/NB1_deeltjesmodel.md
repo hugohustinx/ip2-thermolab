@@ -966,114 +966,57 @@ Wat is de beperkende factor in ons script om het aantal botsingen als functie va
 Bij grotere massaverhoudingen verschijnen steeds meer cijfers van π in het aantal botsingen. De beperkende factor is de grootte van de tijdstap. Als deze te groot is, kunnen botsingen worden gemist of dubbel worden geteld
 ```
 
-+++
-
-import numpy as np
-import matplotlib.pyplot as plt
-from matplotlib.animation import FuncAnimation
-
-class ParticleClass:
-    def __init__(self, m, v, r, R):
-        self.m = m
-        self.v = np.array(v, dtype=float)
-        self.r = np.array(r, dtype=float)
-        self.R = R
-
-    def update_position(self):
-        self.r += self.v * dt 
-
-    def collide_detection(self, other):
-        return np.linalg.norm(self.r - other.r) <= (self.R + other.R)
-
-# Simulation parameters
+```{code-cell} ipython3
 dt = 0.01
 num_steps = 3000
-m1 = 1.0
-m2 = 50.0
 
-particleA = ParticleClass(m=m1, v=[0, 0], r=[-4.0, 0.0], R=0.45)
-particleB = ParticleClass(m=m2, v=[-1, 0], r=[-2.0, 0.0], R=0.45)
+m1 = 1
+m2 = 50
 
-# Create the figure and axis
-fig, ax = plt.subplots()
+x1 = -4.0
+x2 = -2.0
 
-ax.set_xlim(-10, 10)
-ax.set_ylim(-10, 10)
-ax.set_aspect('equal')
-ax.set_title("Particle Animation")
-ax.set_xlabel("x")
-ax.set_ylabel("y")
+v1 = 0
+v2 = -1
 
+R = 0.45
 counter = 0
 
-# Create the particles
-dotA, = ax.plot([], [], 'ro', markersize=10)
-dotB, = ax.plot([], [], 'bo', markersize=10)
+for i in range(num_steps):
 
-counter_text = ax.text(-9.5, 9, "")
+    # Update positions
+    x1 = x1 + v1 * dt
+    x2 = x2 + v2 * dt
 
-# Initialization function for animation
-def init():
-    dotA.set_data([], [])
-    dotB.set_data([], [])
-    return dotA, dotB, counter_text
+    # Collision between particles
+    if x2 - x1 <= 2 * R and v1 > v2:
 
-# Update function for each frame
-def update(frame):
-    global counter
-    particleA.update_position()
-    particleB.update_position()
+        v1_new = ((m1-m2)*v1 + 2*m2*v2)/(m1+m2)
+        v2_new = ((m2-m1)*v2 + 2*m1*v1)/(m1+m2)
 
-    dotA.set_data([particleA.r[0]], [particleA.r[1]])
-    dotB.set_data([particleB.r[0]], [particleB.r[1]])
+        v1 = v1_new
+        v2 = v2_new
 
-    # collision detection and response
-    if particleA.collide_detection(particleB) and np.dot(particleA.r-particleB.r, particleA.v-particleB.v)<0:
-        vA, vB, mA, mB, rA, rB = particleA.v, particleB.v, particleA.m, particleB.m, particleA.r, particleB.r
-        vA_new = vA - 2 * mB / (mA + mB) * np.dot(vA - vB, rA - rB) / (1e-12+np.linalg.norm(rA - rB))**2 * (rA - rB)
-        vB_new = vB - 2 * mA / (mA + mB) * np.dot(vB - vA, rB - rA) / (1e-12+np.linalg.norm(rB - rA))**2 * (rB - rA)
-        particleA.v = vA_new
-        particleB.v = vB_new
         counter += 1
 
-    # wall collision detection and response
-    if particleA.r[0]**2>100 and particleA.r[0]*particleA.v[0]>0:
-        particleA.v[0] = -particleA.v[0]
+    # Collision with the wall
+    if x1 <= -10 + R and v1 < 0:
+        x1 = -10 + R
+        v1 = -v1
         counter += 1
 
-    if particleA.r[1]**2>100 and particleA.r[1]*particleA.v[1]>0:
-        particleA.v[1] = -particleA.v[1]
-        counter += 1
+    # Stop when no more collisions are possible
+    if 0 <= v1 <= v2:
+        break
 
-    if particleB.r[0]**2>100 and particleB.r[0]*particleB.v[0]>0:
-        particleB.v[0] = -particleB.v[0]
-
-    if particleB.r[1]**2>100 and particleB.r[1]*particleB.v[1]>0:
-        particleB.v[1] = -particleB.v[1]
-
-    counter_text.set_text(f"Collisions: {counter}")
-
-    return dotA, dotB, counter_text
-
-# Create animation
-ani = FuncAnimation(fig, update, frames=range(num_steps), init_func=init, blit=True, interval=10)
-
-# For Jupyter notebook:
-from IPython.display import HTML
-HTML(ani.to_jshtml())
-
-+++
+print("Aantal botsingen:", counter)
+```
 
 ```{exercise}
 Pas de bovenstaande code aan zodat $m_1 = 1$ en $m_2 = 50$. Run de code en geef hieronder als integer aan hoeveel botsingen totaal hebben plaats gevonden. Let op! Het kan zijn dat je voor het precies antwoord nog wat dingen moet aanpassen...
 ```
 
-```{code-cell} ipython3
-:tags: [NB1_eindantwoord]
-
-#num_botsingen = ...
-num_botsingen = 22
-```
++++
 
 ```{exercise}
 Klaar? Bekijk de twee versies, kies de beste en doe een `Pull Request` naar `Main`. Je partner reviewt de code, doet eventueel suggesties. Je partner is ook degene die uiteindelijke  de Pull Request goed keurt.
