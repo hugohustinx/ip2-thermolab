@@ -223,7 +223,13 @@ Schrijf een functie die de temperatuur van het gas in onze simulatie bepaalt:
 ```python tags=["NB3_tempfun"]
 def temperature(particles) -> float:
     temp = 0.0 
-    ### YOUR CODE HERE ###
+def temperature(particles) -> float:
+    temp = 0.0
+    k = 1.380649e-23
+    for p in particles:
+        temp += p.kin_energy
+    temp = temp / (len(particles) * k)
+    return temp
     return temp
 ```
 
@@ -240,19 +246,19 @@ Gebruik deze functie om een simulatie te maken waarin je de temperatuur als func
 
 particles = []
 temperatures = np.zeros(100, dtype=float)
-times = np.linspace(1, 100, 100)
+times = np.linspace(1, 100, 100) * DT
 
 create_particles(particles)
 for i in range(100):
     take_time_step(particles)
     # vastleggen van temperatuur per tijdstap
-    ### YOUR CODE HERE ###
+    temperatures[i] = temperature(particles)
 
 plt.figure()
-plt.xlabel('Time')
-plt.ylabel('Temperature')
+plt.xlabel('Time [s]')
+plt.ylabel('Temperature [K]')
 # plotten van tijd tegen temperatuur
-### YOUR CODE HERE ###
+plt.plot(times, temperatures)
 plt.show()
 ```
 
@@ -347,7 +353,10 @@ particles = []
 pressures = np.zeros(100, dtype=float)
 times = np.linspace(1, 100, 100)
 
-### YOUR CODE HERE ###
+create_particles(particles)
+for i in range(100):
+    take_time_step(particles)
+    pressures[i] = pressure
 
 plt.figure()
 plt.xlabel('Time [step]')
@@ -376,7 +385,26 @@ Zet je initiële waarden weer terug.
 <!-- #endregion -->
 
 ```python tags=[]
-### YOUR CODE HERE ###
+N = 400
+BOX_SIZE_0 = 10 * np.sqrt(10)
+
+particles = []
+pressures = np.zeros(100, dtype=float)
+times = np.linspace(1, 100, 100)
+
+create_particles(particles)
+for i in range(100):
+    take_time_step(particles)
+    pressures[i] = pressure
+
+plt.figure()
+plt.xlabel('Time [step]')
+plt.ylabel('Pressure [a.u.]')
+plt.plot(times, pressures, '-r')
+plt.show()
+
+N = 40
+BOX_SIZE_0 = 10
 
 ```
 
@@ -418,15 +446,22 @@ Kopieer nu je code voor de simulatie waarin je de druk als functie van de tijd h
 
 ```python
 particles = []
-N_steps = 500 
+N_steps = 500
 pressures = np.zeros(N_steps, dtype=float)
 
 times = np.linspace(1, N_steps, N_steps)
 
 create_particles(particles)
 
-### YOUR CODE HERE ###
+for i in range(N_steps):
+    take_time_step(particles)
+    pressures[i] = pressure
 
+plt.figure()
+plt.xlabel('Time [step]')
+plt.ylabel('Pressure [a.u.]')
+plt.plot(times, pressures, '-r')
+plt.show()
 ```
 
 Met de middeling kun je beter zien wat de gemiddelde waarde voor de druk in dit systeem is. Als dit voor jouw simulatie lastig is kan je de factor `alpha` aanpassen in de functie 'handle_walls`, zodat je over een langere periode het gemiddelde neemt. Hou daarbij wel rekening met de eis in [bovenstaande formule](int_norm)
@@ -437,7 +472,7 @@ We kunnen de gevonden druk nu wel uitdrukken in SI-eenheden met behulp van de vo
 ```
 
 ```{solution} ex-druktemp-7
-### YOUR CODE HERE ###
+De druk komt niet overeen met de 10 bar van een fietsband, omdat onze simulatie slechts tweedimensionaal is en een veel kleiner aantal deeltjes bevat. Hierdoor komt de deeltjesdichtheid niet noodzakelijk overeen met die van een echte fietsband. De druk is afhankelijk van de deeltjesdichtheid en de gemiddelde kinetische energie van de deeltjes.
 ```
 
 
@@ -449,7 +484,7 @@ Leg op basis van de vormen die je ziet en de bijbehorende wiskunde uit dat dit e
 ```
 
 ```{solution} ex-druktemp-8
-### YOUR CODE HERE ###
+Het gemiddelde wordt bij elke tijdstap opnieuw berekend. Oudere drukwaarden tellen exponentieel minder zwaar mee, waardoor de fluctuaties in de druk kleiner worden.
 ```
 
 
@@ -479,7 +514,11 @@ Controleer of je uitkomst overeenkomt met de theorie en verifieer hiermee de cod
 ```
 
 ```python
-### YOUR CODE HERE ###
+P_theory = N * V_0**2 / (2 * BOX_SIZE_0**2)
+P_simulation = np.mean(pressures[100:])
+
+print("Theoretical pressure:", P_theory)
+print("Simulated pressure:", P_simulation)
 ```
 
 In [de formule voor de tweedimensionale druk](2d_pressure) kan je de structuur van de ideale gaswet herkennen. 
@@ -493,7 +532,25 @@ Herleid dezelfde formule af voor het driedimensionale geval. Laat zien welke rel
 
 ```{solution} ex-druktemp9b
 Geef hier de relatie tussen de constanten...
-### YOUR CODE HERE ###
+
+In 3D geldt $\langle v_x^2\rangle = \frac{1}{3}\langle v^2\rangle$. Dus:
+
+$$
+P = \frac{mN\langle v^2\rangle}{3V}
+$$
+
+Omdat $\frac{1}{2}m\langle v^2\rangle = \frac{3}{2}k_BT$, volgt:
+
+$$
+PV = Nk_BT
+$$
+
+Vergelijk dit met $PV = nRT$. Omdat $N = nN_A$, geldt:
+
+$$
+R = N_Ak_B
+$$
+
 ```
 
 
