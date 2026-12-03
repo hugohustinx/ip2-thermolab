@@ -641,7 +641,6 @@ track_y = []
 track_x2 = []
 track_y2 = []
 
-### YOUR CODE HERE ###
 
 for i in range(400):
     ### YOUR CODE ###
@@ -659,7 +658,6 @@ for i in range(400):
     track_x.append(particles[N-1].r[0])
     track_y.append(particles[N-1].r[1])
     
-### YOUR CODE HERE ###
 
 plt.figure()
 plt.plot(track_x,track_y,'r')
