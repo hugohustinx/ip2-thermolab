@@ -1014,6 +1014,8 @@ print("Aantal botsingen:", counter)
 
 ```{exercise}
 Pas de bovenstaande code aan zodat $m_1 = 1$ en $m_2 = 50$. Run de code en geef hieronder als integer aan hoeveel botsingen totaal hebben plaats gevonden. Let op! Het kan zijn dat je voor het precies antwoord nog wat dingen moet aanpassen...
+
+Aantal botsingen = 22
 ```
 
 +++
